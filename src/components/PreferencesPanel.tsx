@@ -10,7 +10,7 @@ interface PreferenceCategory {
 }
 
 export const PreferencesPanel: React.FC = () => {
-  const [customPreference, setCustomPreference] = useState('');
+  const [userPrompt, setUserPrompt] = useState('');
   const [customPreferences, setCustomPreferences] = useState<string[]>([]);
 
   const [categories, setCategories] = useState<PreferenceCategory[]>([
@@ -60,9 +60,9 @@ export const PreferencesPanel: React.FC = () => {
   };
 
   const addCustomPreference = () => {
-    if (customPreference.trim() && !customPreferences.includes(customPreference.trim())) {
-      setCustomPreferences(prev => [...prev, customPreference.trim()]);
-      setCustomPreference('');
+    if (userPrompt.trim() && !customPreferences.includes(userPrompt.trim())) {
+      setCustomPreferences(prev => [...prev, userPrompt.trim()]);
+      setUserPrompt('');
     }
   };
 
@@ -119,15 +119,15 @@ export const PreferencesPanel: React.FC = () => {
           <div className="flex space-x-3 mb-4">
             <input
               type="text"
-              value={customPreference}
-              onChange={(e) => setCustomPreference(e.target.value)}
+              value={userPrompt}
+              onChange={(e) => setUserPrompt(e.target.value)}
               onKeyPress={handleKeyPress}
               placeholder="e.g., Sustainable fashion, K-pop, Artisanal coffee..."
               className="flex-1 px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all duration-200"
             />
             <button
               onClick={addCustomPreference}
-              disabled={!customPreference.trim()}
+              disabled={!userPrompt.trim()}
               className="bg-purple-600 hover:bg-purple-700 disabled:bg-gray-300 text-white px-6 py-3 rounded-xl transition-colors duration-200 flex items-center space-x-2"
             >
               <Plus className="w-4 h-4" />

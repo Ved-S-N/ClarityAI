@@ -12,6 +12,7 @@ interface PreferenceCategory {
 export const PreferencesPanel: React.FC = () => {
   const [userPrompt, setUserPrompt] = useState('');
   const [customPreferences, setCustomPreferences] = useState<string[]>([]);
+  const [isGenerating, setIsGenerating] = useState(false);
 
   const [categories, setCategories] = useState<PreferenceCategory[]>([
     {
@@ -59,10 +60,43 @@ export const PreferencesPanel: React.FC = () => {
     }));
   };
 
-  const addCustomPreference = () => {
-    if (userPrompt.trim() && !customPreferences.includes(userPrompt.trim())) {
-      setCustomPreferences(prev => [...prev, userPrompt.trim()]);
-      setUserPrompt('');
+  const generateInsight = async () => {
+    if (!userPrompt.trim()) return;
+    
+    setIsGenerating(true);
+    
+    try {
+      // Make HTTP request to generate insights based on user preferences
+      const response = await fetch('/api/generate-insight', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          userPrompt: userPrompt.trim(),
+          selectedPreferences: categories.reduce((acc, cat) => {
+            return [...acc, ...cat.selectedItems];
+          }, [] as string[]),
+          customPreferences: customPreferences,
+        }),
+      });
+      
+      if (response.ok) {
+        const insight = await response.json();
+        // Add the original prompt to custom preferences for display
+        if (!customPreferences.includes(userPrompt.trim())) {
+          setCustomPreferences(prev => [...prev, userPrompt.trim()]);
+        }
+        setUserPrompt('');
+        // You can handle the insight response here (e.g., show in a modal, navigate to results, etc.)
+        console.log('Generated insight:', insight);
+      } else {
+        console.error('Failed to generate insight');
+      }
+    } catch (error) {
+      console.error('Error generating insight:', error);
+    } finally {
+      setIsGenerating(false);
     }
   };
 
@@ -73,7 +107,7 @@ export const PreferencesPanel: React.FC = () => {
   const handleKeyPress = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      addCustomPreference();
+      generateInsight();
     }
   };
 
@@ -126,12 +160,21 @@ export const PreferencesPanel: React.FC = () => {
               className="flex-1 px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all duration-200"
             />
             <button
-              onClick={addCustomPreference}
-              disabled={!userPrompt.trim()}
+              onClick={generateInsight}
+              disabled={!userPrompt.trim() || isGenerating}
               className="bg-purple-600 hover:bg-purple-700 disabled:bg-gray-300 text-white px-6 py-3 rounded-xl transition-colors duration-200 flex items-center space-x-2"
             >
-              <Plus className="w-4 h-4" />
-              <span>Add</span>
+              {isGenerating ? (
+                <>
+                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                  <span>Generating...</span>
+                </>
+              ) : (
+                <>
+                  <Plus className="w-4 h-4" />
+                  <span>Generate Insight</span>
+                </>
+              )}
             </button>
           </div>
           

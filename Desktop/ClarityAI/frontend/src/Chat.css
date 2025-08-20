@@ -1,0 +1,43 @@
+.chats {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+.base-display {
+  display: flex;
+  justify-content: center;
+}
+.userDiv {
+  display: flex;
+  align-items: end;
+  justify-content: end;
+  padding-right: 17rem;
+  margin: 1rem;
+  text-align: center;
+}
+.userMessages {
+  font-size: 0.9rem;
+  background-color: #323232;
+  padding: 10px;
+  border-radius: 1.2rem;
+}
+.gptDiv {
+  display: flex;
+  justify-content: start;
+  padding-left: 17rem;
+  padding-right: 16rem;
+}
+.gptMessages {
+  font-size: 1rem;
+  line-height: 1.6rem;
+}
+.gptMessages code,
+.userMessages code {
+  font-size: 0.9rem;
+}
+.language-java {
+  border-radius: 1rem;
+  padding: 3%;
+}
